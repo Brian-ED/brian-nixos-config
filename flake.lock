@@ -25,11 +25,11 @@
     "brian-i3-config": {
       "flake": false,
       "locked": {
-        "lastModified": 1795981538,
-        "narHash": "sha256-Z6GolKaSw7SUm4OhRQtc0/xpv8qBG3nR4TOvDNVbkgw=",
+        "lastModified": 1795981784,
+        "narHash": "sha256-uAizG6s6wT3YtEFMEKRYpPkT0t7Oum8VSomGtzEjWPE=",
         "owner": "Brian-ED",
         "repo": "brian-i3-config",
-        "rev": "550264ea7f4511e5daa2693a782b0ee3a24f18ef",
+        "rev": "f737e314c4ae39bbbe1e0d715e9e4f78a367416f",
         "type": "github"
       },
       "original": {
