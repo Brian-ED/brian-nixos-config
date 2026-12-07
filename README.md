@@ -9,8 +9,6 @@ Also make it optimize to current CPU, which needs to somehow be defined via hard
        system = "x86_64-linux";
      };
 
-improve terminal ctrl+r.
-remove punctuation after comments in home.nix.
 fix dark mode for clock app (gnome in general, like cursor stuff, seems pretty broken).
 Please fix the file navigator! And trash.
 repeat. goal: make home manager define repeat scripts like undo last minute+cancel.

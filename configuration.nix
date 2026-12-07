@@ -86,7 +86,6 @@
       backend = "egl"; # one of "egl", "glx", "xrender", "xr_glx_hybrid" # I still had problems while running with xrender
     };
 
-
     # SMI Screen driver
     smi-usb-display = {
       enable = true;

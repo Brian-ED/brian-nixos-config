@@ -129,12 +129,9 @@ let
         dim = "2";
         italic = "3";
         Underline = "4";
-        # ...
       };
       color = {
-        # ...
         green = "32";
-        # ...
       };
       WindowTitle = x: Wrap"\\e]0;${x}\\a";
       path = "\\w";
@@ -259,7 +256,7 @@ let
     ] ++ (
       let I=builtins.elemAt; L=lib.licenses; in pkgs.vscode-utils.extensionsFromVscodeMarketplace (
         map (x: { name=I x 0; publisher=I x 1; meta.license = I x 2; version=I x 3; sha256=I x 4;} )
-        [ # All licenses here have been manually checked by Brian Ellingsgaard ONCE. They will not be rechecked.
+        [ # All licenses here have been manually checked by Brian Ellingsgaard ONCE. They will not be rechecked
           #[ "inform-6"                    "natrium729"    L.mit       "latest" "sha256-ILCSrcVb3o9y+0i3ap7RC+nzqSniQaFlULd8RedM5bU="  ]
           #[ "inform-7"                    "natrium729"    L.mit       "latest" "sha256-p/bO2+3SZVFNpIRz73oRfHU8yHlg/1JlusETO+MBRg0="  ]
           #[ "vscode-stripe"               "Stripe"        L.mit       "latest" "07jwjzya4961w7mz8gpjw1300bigzpn2k8pqdng6k9b72jij80la" ]
@@ -274,7 +271,7 @@ let
           #[ "chatgpt-copilot"             "feiskyer"     L.ISC       "latest" "0766vq07gjxgh4xpflzmrcx55i6b9w4hk5zg8yirvgfjscv5gvxv" ]
           [ "vscode-apl-language-client"  "OptimaSystems" L.mit       "latest" "050nn7f6gfzskq1yavqdw77rgl1lxs3p8dqkzrmmliqh5kqh2gr8" ]
           [ "vscode-apl-language"         "OptimaSystems" L.mit       "latest" "003n637vskbi4wypm8qwdy4fa9skp19w6kli1bgc162gzcbswhia" ]
-          #[ "vscode-autohotkey-plus-plus" "mark-wiemer"   L.unfreeRedistributable "latest" "sha256-55eHm1m3PsCzAkCMubTqeK+e7a64UfI6Svmn1owm0Yc=" ] # I could label this as MIT with extra flags for more license information, but one asset is not explicitly labled re-distributable so I decided to use non-redistributable label.
+          #[ "vscode-autohotkey-plus-plus" "mark-wiemer"   L.unfreeRedistributable "latest" "sha256-55eHm1m3PsCzAkCMubTqeK+e7a64UfI6Svmn1owm0Yc=" ] # I could label this as MIT with extra flags for more license information, but one asset is not explicitly labled re-distributable so I decided to use non-redistributable label
           #[ "i3"                          "dcasella"      L.asl20     "latest" "0z7qj6bwch1cxr6pab2i3yqk5id8k14mjlvl6i9f0cmdsxqkmci5" ]
           #[ "idris-vscode"                "meraymond"     L.mit       "latest" "0yam13n021lmc93m8rpw96ksci0jshfrlnnfdk1q9yqrxydy6320" ]
           [ "agda-mode"                   "banacorn"      L.mit       "latest" "sha256-rz3Ehq/2AewE5ADYHVk8pHICSWO58i8v+nBwzkFkGCY=" ]
@@ -334,7 +331,7 @@ in
 
     # Sets up repositories for my projects, cloning only if missing, automatically
     # TODO: Only try cloning if connected to wifi
-    # TODO: warn when a repository is removed from the list but still exists with state (autodelete if no state exists). State includes hidden files, new files, and non-default files found in .git folder.
+    # TODO: warn when a repository is removed from the list but still exists with state (autodelete if no state exists). State includes hidden files, new files, and non-default files found in .git folder
     makeRepos = let
       proj = "${homeDir}/proj";
       G = "https://github.com";
@@ -521,7 +518,7 @@ in
     cryptsetup       # For decrypting my LUKS encrypted harddrive
     qbittorrent-enhanced # BitTorrent client
     pastel            # Command-line tool to generate, analyze, convert and manipulate colors
-    bat eza nushell # Some things I've been trying to improve the terminal. Bad so far.
+    bat eza nushell # Some things I've been trying to improve the terminal. Bad so far
     xcolor            # color-pick shortcut for i3
     feh                    # background starter initialized in i3
     libnotify # Notif for low battery in i3
@@ -548,7 +545,7 @@ in
     xkill             # For easily killing/stopping programs
     #( # Rust stuff
     #  #rustc cargo
-    #  inputs.fenix.packages.${stdenv.hostPlatform.system}.latest.withComponents [ # "latest" can be replaced with "stable" and "beta".
+    #  inputs.fenix.packages.${stdenv.hostPlatform.system}.latest.withComponents [ # "latest" can be replaced with "stable" and "beta"
     #    "cargo"
     #    "rustc"
     #    "rust-src"
