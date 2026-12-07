@@ -511,7 +511,6 @@ in
     nixd
     qbe # Compiler backend
     gnome-screenshot
-    #kiwix-tools # For reading wikipedia offline
     ride # Dyalog APL stuff (moved Dyalog to aliases to supply arguments)
     libreoffice-qt
     duf              # Disk utility
@@ -839,6 +838,7 @@ in
       netwatch = "watch ${pkgs.networkmanager}/bin/nmcli dev wifi";
       cat = "${pkgs.bat}/bin/bat $@";
       clean30d = "${pkgs.gtrash}/bin/gtrash prune --day 30 && ${pkgs.nh}/bin/nh clean all --optimise --keep-since 30d";
+      "wiki" = "${pkgs.kiwix-tools}/bin/kiwix-serve ${homeDir}/backup/wikipedia-local/wikipedia_en_computer_maxi_2024-05.zim --port 2112";
 
       # ls-like things
       l   = "${pkgs.eza}/bin/eza --color=always --all --classify=always --long --color=always --absolute=on --header --git --git-repos --time-style=relative --total-size --no-permissions --no-user --sort size";
