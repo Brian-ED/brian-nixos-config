@@ -1,7 +1,7 @@
 [
 ({pkgs, inputs, lib, ...}:
 let
-  cbqn-native = (import ./pkgs/cbqn.nix pkgs);
+  cbqn-native = import ./pkgs/cbqn.nix pkgs;
   username = "brian";
   homeDir = "/home/${username}";
   sessionVariables = {
@@ -50,7 +50,7 @@ let
   #  });
 
 
-  cbqn-native = (import ./pkgs/cbqn.nix pkgs);
+  cbqn-native = import ./pkgs/cbqn.nix pkgs;
   username = "brian";
   homeDir = "/home/${username}";
 
@@ -467,6 +467,7 @@ in
     #  username = "Brian_ED";
     #  token = "";
     #})
+    (import ./pkgs/todool.nix {inherit (pkgs) lib appimageTools fetchurl;})
     zulip
     boomer
     mikan
@@ -821,8 +822,8 @@ in
       fix-nix-hash = "${pkgs.nix}/bin/nix hash convert --hash-algo sha256 --to nix32 $1"; # give in format sha256-...=
 
       # Nix build OS things
-      NRO = "${pkgs.nh}/bin/nh os   switch ${homeDir}/proj/brian-nixos-config --show-activation-logs";
-      HR  = "${pkgs.nh}/bin/nh home switch ${homeDir}/proj/brian-nixos-config --show-activation-logs";
+      NRO = "${pkgs.nh}/bin/nh os   switch ${homeDir}/proj/brian-nixos-config";
+      HR  = "${pkgs.nh}/bin/nh home switch ${homeDir}/proj/brian-nixos-config";
       NROQ = "sudo ${pkgs.nixos-rebuild-ng}/bin/nixos-rebuild switch --flake ${homeDir}/proj/brian-nixos-config/#brians-laptop";
       HRQ = "${home-manager}/bin/home-manager switch --flake ${homeDir}/proj/brian-nixos-config/#brian";
       NR = "${HR} && ${NRO}"; # Runs home manager first since NRO will ask for sudo when it ends, and I don't want to wait again after providing sudo

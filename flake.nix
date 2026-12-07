@@ -30,6 +30,9 @@
     };
 
     rocq-monae = {url = "github:affeldt-aist/monae"; flake = false;};
+
+    # AI generated trash for my monitors to work on linux
+    smi-usb-display.url = "github:CyberKatze/smi-usb-display-nix";
   };
 
   outputs = inputs: let
@@ -45,6 +48,7 @@
           "vscode-extension-mark-wiemer-vscode-autohotkey-plus-plus" # Most of this one is MIT, it's just one asset that's not explicitly
           "factorio-space-age" # Game
           "terraform" # P5 project: I accept the terms in bsl11 license that I cannot use this package for commercial purposes. I infact use it for uni working with Odini, which is a company dedicated to research and is funded by donations.
+          "todool" # Nice todo app https://mktwsk.com/todool/
         ];
       };
       overlays = [
@@ -82,14 +86,15 @@
       "https://coq-community.cachix.org"
       "https://coq.cachix.org"
       "https://math-comp.cachix.org"
-
+      "https://k-framework.cachix.org"
     ];
     trusted-public-keys = [
       "cache.nixos.org-1:6NCHdD59X431o0gWypbMrAURkbJ16ZPMQFGspcDShjY="
-      "mikan.cachix.org-1:l1i58iAKFlQr1VcWPaYXExVYoVVPx8vXs+jfEttRFhA="  
+      "mikan.cachix.org-1:l1i58iAKFlQr1VcWPaYXExVYoVVPx8vXs+jfEttRFhA="
       "coq-community.cachix.org-1:WBDHojv8FM6nI4ZMh43X+2g6j4WpAn+dFhjhWmLCgnA="
       "coq.cachix.org-1:5QW/wwEnD+l2jvN6QRbRRsa4hBHG3QiQQ26cxu1F5tI="
       "math-comp.cachix.org-1:ZoAy3dSWncrBPpEsNHa1Rbio0Oly3TFrZXlVTdofbQU="
+      "k-framework.cachix.org-1:jeyMXB2h28gpNRjuVkehg+zLj62ma1RnyyopA/20yFE="
     ];
 
   in {
@@ -104,9 +109,10 @@
         inherit system;
         specialArgs = {inherit inputs pkgs-unstable win nixPath sojuConfigFile hostName substituters trusted-public-keys;};
         modules = (import ./configuration.nix) ++ [
-          ./hardware/lenovo-C940-14IIL.nix # Include the results of the hardware scan
+          ./hardware/lenovo-C940-14IIL.nix
           ./unsafe-config.nix
           ./modules/cachyos-kernel.nix
+          inputs.smi-usb-display.nixosModules.default
         ] ++ (if false then [ ./optional/vm.nix ] else []) ;
       };
       lifebook = nixpkgs.lib.nixosSystem {

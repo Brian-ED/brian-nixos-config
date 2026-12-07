@@ -7,7 +7,7 @@
     };
   })
 
-({pkgs, pkgs-unstable, inputs, nixPath, sojuConfigFile, hostName, substituters, trusted-public-keys, ... }:
+({config, pkgs, pkgs-unstable, inputs, nixPath, sojuConfigFile, hostName, substituters, trusted-public-keys, ... }:
 {
   nix = {
     inherit nixPath;
@@ -84,6 +84,16 @@
       menuOpacity = 1; # integer or floating point number between 0 and 1 (both inclusive)
       vSync = true;
       backend = "egl"; # one of "egl", "glx", "xrender", "xr_glx_hybrid" # I still had problems while running with xrender
+    };
+
+
+    # SMI Screen driver
+    smi-usb-display = {
+      enable = true;
+      evdiDeviceCount = 2;
+      package = pkgs.callPackage ./pkgs/SMI.nix {
+        evdi = config.boot.kernelPackages.evdi;
+      };
     };
 
     # Powermanagment
@@ -274,10 +284,10 @@
   };
 
   # Allow unfree packages
-  #nixpkgs.config.allowUnfreePredicate = pkg:
-  #  builtins.elem (pkgs.lib.getName pkg) [
-  #    "displaylink"
-  #  ];
+  nixpkgs.config.allowUnfreePredicate = pkg: builtins.elem (pkgs.lib.getName pkg) [
+    "smi-usb-display"
+    "displaylink"
+  ];
 
   nixpkgs.overlays = [
 
