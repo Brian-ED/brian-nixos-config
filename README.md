@@ -16,19 +16,14 @@ watch [Home manager dotfiles tutorial](https://www.youtube.com/watch?v=FcC2dzeco
 Pushing Flakes to Cachix.
 https://docs.cachix.org/pushing#flakes.
 To push all flake outputs automatically, use devour-flake.
-Try  CopyCat.
 Try i3blocks https://github.com/vivien/i3blocks.
 [screenshot util](https://wiki.archlinux.org/title/Screen_capture), last i checked was [maim](https://github.com/naelstrof/maim).
 
-## TODO Install
-pkgs.code-cursor AI vs-code?
-[SnowfallOS software center](https://github.com/snowfallorg/nix-software-center).
-[NVF](https://notashelf.github.io/nvf/), [manual](https://notashelf.github.io/nvf/index.xhtml#ch-adding-plugins).
-[Stylix](https://github.com/danth/stylix), for styling nixos.
-Could get Dash, which is a faster but changed bash.
-kew music player
-
-## OSes to take insperation from
+## OSes to take inspiration from
 [Panadestein](https://github.com/Panadestein/nixos-config/blob/main/systems/cyrus/configuration.nix).
+
 [A flake system](https://github.com/s0me1newithhand7s/reNixos/blob/master/flake.nix).
+
 [Dustinlyons](https://github.com/dustinlyons/nixos-config).
+
+[Oscar's NixOS, with great XDG configuration](https://github.com/oscar370/nixos).

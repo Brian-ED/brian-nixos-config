@@ -1,5 +1,5 @@
 [
-({pkgs, inputs, lib, ...}:
+({config, pkgs, inputs, lib, ...}:
 let
   cbqn-native = import ./pkgs/cbqn.nix pkgs;
   username = "brian";
@@ -9,7 +9,7 @@ let
 
     # For running the java application singeliPlayground
     GSETTINGS_SCHEMA_DIR = "${pkgs.gtk3}/share/gsettings-schemas/${pkgs.gtk3.name}/glib-2.0/schemas";
-    _JAVA_OPTIONS = "-Dawt.useSystemAAFontSettings=lcd";
+    _JAVA_OPTIONS = "-Dawt.useSystemAAFontSettings=lcd -Djava.util.prefs.userRoot=${config.xdg.configHome}/java";
   };
 in {
   home.packages = [
@@ -53,6 +53,7 @@ let
   cbqn-native = import ./pkgs/cbqn.nix pkgs;
   username = "brian";
   homeDir = "/home/${username}";
+  confPath = "${homeDir}/proj/brian-nixos-config";
 
   #soju = {
   #  username = "brian-e";
@@ -73,6 +74,7 @@ let
     pycparser # C-headeer-to-bqn
 
     # All for the uni project "Odini"
+    psycopg
     fastapi
     pydantic
     pydantic-settings
@@ -90,7 +92,7 @@ let
     odfpy
     xlrd
     (pkgs.callPackage ./pkgs/pangaeapy.nix p)
-    ruff pytest pip psycopg2 layoutparser transformers torch detectron2 torchvision # Odini
+    ruff pytest pip psycopg2 layoutparser transformers torch torchvision # Odini
   ]);
 
   python3-history-wrap = pkgs.writeShellScriptBin "python3" ''
@@ -103,12 +105,14 @@ let
 
     DO_NOT_TRACK = "true"; # Disables some telemetry, like Github's gh command https://docs.github.com/en/github-cli/github-cli/github-cli-telemetry
 
+    ZDOTDIR = config.programs.zsh.dotDir;
+
     GOPATH="${config.xdg.stateHome}/go";
     GOMODCACHE="${config.xdg.cacheHome}/go/pkg/mod";
     GOTELEMETRYDIR="/dev/null";
 
     # Moves .compose-cache created by alacritty's XCompose dependency
-    XCOMPOSECACHE = "${config.xdg.cacheHome}/x11-compose-cache";
+    XCOMPOSECACHE = "${config.xdg.cacheHome}/x11/xcompose";
 
     # NodeJS
     NODE_REPL_HISTORY = "${config.xdg.dataHome}/nodejs-history";
@@ -149,87 +153,24 @@ let
     TERMINAL = "alacritty";
     NH_FLAKE = "${homeDir}/nixos";
     NIX_PATH = lib.concatStringsSep ":" nixPath;
+
+    # VSCodium keeps settings and extensions here instead of ~/.vscode-oss. Source: https://github.com/oscar370/nixos/blob/master/home/xdg.nix
+    VSCODE_PORTABLE = "${homeDir}/.config/VSCodium";
+    VSCODE_CLI_DATA_DIR = "${homeDir}/.config/VSCodium/cli";
+    VSCODIUM_PORTABLE = "${homeDir}/.config/VSCodium";
+    VSCODIUM_CLI_DATA_DIR = "${homeDir}/.config/VSCodium/cli";
+
+    GNUPGHOME = "${config.xdg.dataHome}/gnupg"; # moved .gnupg
+    PULSE_COOKIE = "${config.xdg.cacheHome}/pulse/cookie"; # Made by firefox once in a while
+
+    CARGO_HOME = "${config.xdg.dataHome}/cargo";
+    DOCKER_CONFIG = "${config.xdg.configHome}/docker";
+    NPM_CONFIG_CACHE = "${config.xdg.cacheHome}/npm";
+    XAUTHORITY = "/var/run/lightdm/brian/xauthority";
   };
 
   vscodeCustom = pkgs.vscode-with-extensions.override {
-    vscode = pkgs-unstable.vscodium
-        # None of this works to make vscodium not create the .vscode-oss folder :(
-        #.overrideAttrs (old: {
-        #      postFixup = (old.postFixup or "") + ''
-        #        for f in $(find $out -name product.json); do
-        #          echo "$f"
-        #          substituteInPlace "$f" \
-        #            --replace-fail '".vscode-oss"' \
-        #                           '"vscode"' \
-        #            --replace-fail '".vscodium-server"' \
-        #                           '"vscodium-server"'\
-        #            --replace-fail 'cli' \
-        #                           'ok'
-        #        done
-        #      '';
-        #      postFixup = (old.postFixup or "") + ''
-        #        for f in $(find $out -name product.json); do
-        #          substituteInPlace "$f" \
-        #            --replace-fail '"dataFolderName": ".vscode-oss"' \
-        #                           '"dataFolderName": "vscode"' \
-        #            --replace-fail '"serverDataFolderName": ".vscodium-server"' \
-        #                           '"serverDataFolderName": "vscodium-server"'
-        #        done
-        #      '';
-        #      postPatch = (old.postPatch or "") + ''
-        #        for f in $(find $out -name cli.js); do
-        #          substituteInPlace "$f" \
-        #            --replace-fail '"dataFolderName":".vscode-oss"' \
-        #                           '"dataFolderName":"vscode"'
-        #        done
-        #        for f in $(find $out -name cli.js); do
-        #          substituteInPlace "$f" \
-        #            --replace-fail '"dataFolderName":".vscode-oss"' \
-        #                           '"dataFolderName":"vscode"'
-        #        done
-        #        for f in $(find $out -name main.js); do
-        #          substituteInPlace "$f" \
-        #            --replace-fail '"dataFolderName":".vscode-oss"' \
-        #                           '"dataFolderName":"vscode"'
-        #        done
-        #        for f in $(find $out -name sharedProcessMain.js); do
-        #          substituteInPlace "$f" \
-        #            --replace-fail '"dataFolderName":".vscode-oss"' \
-        #                           '"dataFolderName":"vscode"'
-        #        done
-        #        for f in $(find $out -name cliProcessMain.js); do
-        #          substituteInPlace "$f" \
-        #            --replace-fail '"dataFolderName":".vscode-oss"' \
-        #                           '"dataFolderName":"vscode"'
-        #        done
-        #        for f in $(find $out -name agentHostMain.js); do
-        #          substituteInPlace "$f" \
-        #            --replace-fail '"dataFolderName":".vscode-oss"' \
-        #                           '"dataFolderName":"vscode"'
-        #        done
-        #        for f in $(find $out -name ptyHostMain.js); do
-        #          substituteInPlace "$f" \
-        #            --replace-fail '"dataFolderName":".vscode-oss"' \
-        #                           '"dataFolderName":"vscode"'
-        #        done
-        #        for f in $(find $out -name extensionHostProcess.js); do
-        #          substituteInPlace "$f" \
-        #            --replace-fail '"dataFolderName":".vscode-oss"' \
-        #                           '"dataFolderName":"vscode"'
-        #        done
-        #        for f in $(find $out -name extensionHostWorkerMain.js); do
-        #          substituteInPlace "$f" \
-        #            --replace-fail '"dataFolderName":".vscode-oss"' \
-        #                           '"dataFolderName":"vscode"'
-        #        done
-        #        for f in $(find $out -name telemetryApp.js); do
-        #          substituteInPlace "$f" \
-        #            --replace-fail '"dataFolderName":".vscode-oss"' \
-        #                           '"dataFolderName":"vscode"'
-        #        done
-        #      '';
-        #    })
-    ;
+    vscode = pkgs-unstable.vscodium;
     vscodeExtensions = with pkgs.vscode-extensions; [
       ms-dotnettools.vscode-dotnet-runtime
       ms-python.python # Python extension
@@ -288,8 +229,6 @@ let
     postPatch = ''
       substituteInPlace .nix/coq-overlays/monae/default.nix \
         --replace-fail "mathcomp.fingroup" "mathcomp.finite-group"
-      #substituteInPlace .nix/coq-overlays/monae/default.nix \
-      #  --replace-fail "mathcomp.fingroup" "mathcomp.finite-group"
     '';
   };
 in
@@ -410,7 +349,6 @@ in
 
   # Install Nix packages
   home.packages = [
-    vscodeCustom
     home-manager      # Have home manager manage itself
     python3-history-wrap
   ] ++ (with pkgs; [
@@ -460,16 +398,12 @@ in
       true
     ''
     )
-    #(factorio-space-age.override { # Game
-    #  username = "Brian_ED";
-    #  token = "";
-    #})
-    (import ./pkgs/todool.nix {inherit (pkgs) lib appimageTools fetchurl;})
+    #(import ./pkgs/todool.nix {inherit (pkgs) lib appimageTools fetchurl;}) # xdg issues
     zulip
     boomer
     mikan
     rocq-monae-prepared
-    (pkgs-unstable.rocq-core.withPackages (
+    (pkgs.rocq-core.withPackages (
       ps: with ps; [
         stdlib
         vsrocq-language-server
@@ -512,7 +446,6 @@ in
     qbe # Compiler backend
     gnome-screenshot
     ride # Dyalog APL stuff (moved Dyalog to aliases to supply arguments)
-    libreoffice-qt
     duf              # Disk utility
     cryptsetup       # For decrypting my LUKS encrypted harddrive
     qbittorrent-enhanced # BitTorrent client
@@ -523,7 +456,6 @@ in
     libnotify # Notif for low battery in i3
     rofi              # Used by i3 for fancy UI
     xev          # I use this for testing button presses on i3
-    # TODO Do I really need 3 applications for light control on i3?
     xbacklight   # Modify device brightness, xrandr can only modify software brightness
     brightnessctl      # For i3 brightness without sudo
     alacritty         # Terminal that loads quickly
@@ -531,7 +463,6 @@ in
     lxappearance      # GTK theme switcher, useful for i3
     #rustdesk          # Remote control. Useful for helping family
     fd                # Since I forget how to use the `find` command every time, I replaced it with fd, which lists files recursively as a flat list that i can then egrep
-    steam             # Steam
     gnome-clocks      # Needed a timer
     keepassxc         # Password manager. TODO: Needs to be configured
     rlwrap            # Useful to make Dyalog be a more classic repl
@@ -551,7 +482,6 @@ in
     #  ]
     #)
     #zig zls           # Zig stuff
-    firefox           # Web browser
     nemo-with-extensions # File explorer
     ffmpeg            # This is a dependency of my youtube song downloader for my playlist, which is used by the I3 shortcut $mod+Control+Shift+m
     xclip             # Clipboard utility
@@ -572,11 +502,11 @@ in
     #go gopls
 
     # P5
-    terraform google-cloud-sdk
+    #terraform google-cloud-sdk
   ]);
 
   # manages dotfiles
-  home.file = import ./home-files.nix {inherit config homeDir lib pkgs substituters;}; # agda-unimath
+  home.file = import ./home-files.nix {inherit config lib pkgs substituters;}; # agda-unimath
 
   home = {inherit sessionVariables;};
 
@@ -603,6 +533,11 @@ in
     };
   };
 
+  programs.firefox = {
+    enable = true;
+    configPath = "${config.xdg.dataHome}/mozilla/firefox";
+  };
+
   programs.fzf.enable = true;
 
   programs.obs-studio = {
@@ -614,7 +549,7 @@ in
     ];
   };
 
-  # nix.assumeXdg = true;
+  nix.assumeXdg = true;
   home.preferXdgDirectories = true;
 
   # Dark mode for apps that respect XSettings
@@ -626,6 +561,8 @@ in
       music = "${dataByBadApps}/Music";
       publicShare = "${dataByBadApps}/Public";
       templates = "${dataByBadApps}/Templates";
+      pictures = "${homeDir}/Pictures";
+      projects = "${homeDir}/proj";
     };
     enable = true;
     mime.enable = true;
@@ -641,15 +578,45 @@ in
       };
     };
   };
-  dconf.settings = {
-    "org/cinnamon/desktop/applications/terminal" = {
-      exec = "alacritty";
-    };
-    "org/gnome/desktop/interface".color-scheme = "prefer-dark"; # Turns gtk apps to dark mode
-    "org/cinnamon/desktop/interface" = {
-      can-change-accels = true;
+  #dconf.settings = {
+  #  "org/cinnamon/desktop/applications/terminal" = {
+  #    exec = "alacritty";
+  #  };
+  #  "org/gnome/desktop/interface".color-scheme = "prefer-dark"; # Turns gtk apps to dark mode # TODO Remove when you add Stylix again
+  #  "org/cinnamon/desktop/interface" = {
+  #    can-change-accels = true;
+  #  };
+  #};
+
+  stylix = {
+    enable = false;
+    targets = builtins.listToAttrs <| map (n: {name=n; value.enable = false;}) [
+      "vscodium"
+      "alacritty"
+      "gtk"
+      "gtksourceview"
+      "i3"
+      "kde" # Disabled to allow background image to be a symlink
+    ];
+    base16Scheme = "${pkgs.base16-schemes}/share/themes/da-one-gray.yaml";
+
+    image = config.lib.file.mkOutOfStoreSymlink "${config.xdg.userDirs.pictures}/background.png";
+    polarity = "dark";
+    fonts = let
+      monospace = { package = pkgs.bqn386; name = "BQN 386"; };
+    in {
+      inherit monospace;
+      serif = monospace;
+      sansSerif = monospace;
+      emoji = monospace;
     };
   };
+
+  # Directories that are expected to exist but no program creates
+  systemd.user.tmpfiles.rules = [
+    "d ${config.xdg.stateHome}/bash - - - -" # programs.bash.historyFile above
+    "d /home/brian/.config/steam-home 0700 - - -" # steam-home in configuration.nix
+  ];
 
 #  systemd.user.services.onstartBrian = {
 #    Unit = {
@@ -678,7 +645,7 @@ in
           };
       };
     };
-
+    # TODO Remove when adding stylix
     xsettingsd = {
       enable = true;
       settings = {
@@ -775,56 +742,147 @@ in
     ];
   };
 
-  # gtk-theme-name="Sierra-compact-light"
-  # gtk-icon-theme-name="ePapirus"
-  # gtk-font-name="Ubuntu 11"
-  # gtk-cursor-theme-name="Deepin"
-  # gtk-cursor-theme-size=0
-  # gtk-toolbar-style=GTK_TOOLBAR_BOTH
-  # gtk-toolbar-icon-size=GTK_ICON_SIZE_LARGE_TOOLBAR
-  # gtk-button-images=1
-  # gtk-menu-images=1
-  # gtk-enable-event-sounds=1
-  # gtk-enable-input-feedback-sounds=1
-  # gtk-xft-antialias=1
-  # gtk-xft-hinting=1
-  # gtk-xft-hintstyle="hintfull"
-  # gtk-xft-rgba="rgb"
-  # gtk-modules="gail:atk-bridge"
-
-  # gtk-cursor-theme-name = "Adwaita"
-  # gtk-icon-theme-name = "Papirus-Dark"
-  # gtk-theme-name = "Arc-Dark"
-
-
   programs.nh = {
     enable = true;
+    package = pkgs-unstable.nh;
+    homeFlake = "${confPath}#brian";
+    osFlake = "${confPath}#brians-laptop";
+    darwinFlake = "${confPath}#macOSIntel";
+    clean = {
+      enable = true;
+      dates = "monthly";
+      extraArgs = "--keep 3 --keep-since 30d --optimize";
+    };
   };
 
-  programs.bash = {
+  programs.zsh = {
+    inherit sessionVariables;
     enable = true;
+    autocd = true;
+    cdpath = [ winUser ]; # List of paths to autocomplete calls to cd
+    prezto = {
+      enable                = true;
+      autosuggestions.color = "fg=blue";
+      caseSensitive         = false;
+      color                 = true;
+      editor = {
+        dotExpansion  = true; # converts .... to ../..
+        keymap        = "vi";
+        promptContext = true; # null or bool
+      };
+      #extraConfig     = "";
+      #extraFunctions  = "";
+      #extraModules    = "";
+      git.submoduleIgnore = "untracked";
+      gnuUtility.prefix   = "!";
+      historySubstring = {
+        foundColor    = "fg=red";
+        globbingFlags = "Brian";
+        notFoundColor = "fg=black";
+      };
+      prompt = {
+        pwdLength     = "short";
+        showReturnVal = true;
+        theme         = "sorin";
+      };
+      utility.safeOps = true;
+    };
+    history = {
+      append                = true;
+      expireDuplicatesFirst = false;
+      extended              = true;
+      findNoDups            = true;
+      ignoreAllDups         = false; # Duplicate of any command in the history
+      ignoreDups            = true; # Only previous command
+      ignorePatterns        = [];
+      ignoreSpace           = true; # Terrible field name. This ignores lines starting with a space. Useful for when you intentionally want to keep a command out of history
+      save                  = 10000; # max lines in memory
+      size                  = 500000; # max lines in file
+      saveNoDups            = false;
+      share                 = false;
+    };
+    historySubstringSearch = {
+      enable        = true;
+      searchDownKey = [ "^[[A" ];
+      searchUpKey   = [ "^[[B" ];
+    };
+    antidote = {
+      enable = true;
+      plugins = [];
+      useFriendlyNames = true;
+    };
+    setOptions = [
+      "RM_STAR_WAIT"
+      "NO_BEEP"
+    ];
+    enableCompletion = true;
+    dotDir = "${config.xdg.configHome}/zsh";
+    fastSyntaxHighlighting.enable = true;
+    #syntaxHighlighting.enable = true; # Supports other highlighters https://search.nixos.org/options?channel=26.11&query=programs.zsh.syntaxHighlighting.highlighters&source=home_manager&type=options https://github.com/zsh-users/zsh-syntax-highlighting/blob/master/docs/highlighters.md
+    plugins = [
+      #{
+      #  file      = "";
+      #  functions = "";
+      #  name      = "";
+      #  src       = "";
+      #}
+    ];
+    shellAliases = config.programs.bash.shellAliases;
+    shellGlobalAliases = {}; # Macros
+  };
 
-    initExtra = lib.concatStrings (lib.mapAttrsToList (n: v: "export ${n}=\"${v}\"\n") sessionVariables); # I couldn't get home.sessionVariables working. Found this solution here: https://github.com/nix-community/home-manager/issues/1011
+  #xsession = {
+  #  windowManager.i3 = {
+  #    enable = true;
+  #    config = null;
+  #    extraConfig = builtins.readFile "${inputs.brian-i3-config}/config";
+  #  };
+  #};
+
+  programs.bash = {
+    enable = false;
+
+    # I added the 2 top lines here from .profile so i could remove it, the .profile is found here: https://github.com/nix-community/home-manager/blob/release-26.05/modules/programs/bash.nix
+    initExtra = ''
+      . "${config.home.sessionVariablesPackage}/etc/profile.d/hm-session-vars.sh"
+    ''
+    + (lib.concatStrings (lib.mapAttrsToList (n: v: "export ${n}=\"${v}\"\n") sessionVariables)) # I couldn't get home.sessionVariables working. Found this solution here: https://github.com/nix-community/home-manager/issues/1011
+    + config.programs.bash.profileExtra;
 
     historyFile = "${config.xdg.stateHome}/bash/history";
     historyFileSize = 1000*1000*10;
 
     historyIgnore = [ "ls" ];
 
-    shellAliases = rec {
-      volup = "wpctl set-volume $(wpctl status | egrep Speaker | grep -oE [0-9]+ | head -n 1) 10%+";
+    shellAliases = let
+      cleanAfterHomeRebuild =
+        "${pkgs.coreutils-full}/bin/rm ${homeDir}/.mozilla/native-messaging-hosts/.keep" +
+        " && ${pkgs.coreutils-full}/bin/rmdir ${homeDir}/.mozilla/native-messaging-hosts/" +
+        " && ${pkgs.coreutils-full}/bin/rmdir ${homeDir}/.mozilla";
+# TODO print at rebuild that files not in the below list should be handled.
+#".cache"
+#".config"
+#".local"
+#"backup"
+#"Desktop"
+#"Documents"
+#"Downloads"
+#"Pictures"
+#"proj"
+    in rec {
+      volup = "wpctl set-volume $(wpctl status | egrep Speaker | grep -oE '[0-9]+' | head -n 1) 10%+";
       addsong = "${python3}/bin/yt-dlp --format 251 --extract-audio --audio-format mp3 --audio-quality 0 --paths ${winUser}/Music/ $@";
       code = "${vscodeCustom}/bin/codium";
       fix-nix-hash = "${pkgs.nix}/bin/nix hash convert --hash-algo sha256 --to nix32 $1"; # give in format sha256-...=
 
       # Nix build OS things
-      NRO = "${pkgs.nh}/bin/nh os   switch ${homeDir}/proj/brian-nixos-config";
-      HR  = "${pkgs.nh}/bin/nh home switch ${homeDir}/proj/brian-nixos-config";
-      NROQ = "sudo ${pkgs.nixos-rebuild-ng}/bin/nixos-rebuild switch --flake ${homeDir}/proj/brian-nixos-config/#brians-laptop";
-      HRQ = "${home-manager}/bin/home-manager switch --flake ${homeDir}/proj/brian-nixos-config/#brian";
+      NRO = ''${pkgs-unstable.nh}/bin/nh os   switch "${confPath}#brians-laptop"'';
+      HR  = ''${pkgs-unstable.nh}/bin/nh home switch "${confPath}#brian" && ${cleanAfterHomeRebuild}'';
+      NROQ = ''sudo ${pkgs.nixos-rebuild-ng}/bin/nixos-rebuild switch --flake "${confPath}#brians-laptop"'';
+      HRQ = ''${home-manager}/bin/home-manager switch --flake "${confPath}#brian" && ${cleanAfterHomeRebuild}'';
       NR = "${HR} && ${NRO}"; # Runs home manager first since NRO will ask for sudo when it ends, and I don't want to wait again after providing sudo
       NRQ = "${NROQ} && ${HRQ}"; # Runs home manager last since NROQ will ask for sudo at the start, and I don't want to wait again after providing sudo
-      NU = "${pkgs.nix}/bin/nix flake update --flake ${homeDir}/proj/brian-nixos-config"; # Nix Update
+      NU = ''${pkgs.nix}/bin/nix flake update --flake "${confPath}"''; # Nix Update
 
       P = "pwd | ${pkgs.xclip}/bin/xclip -selection clipboard";
       clip = "${pkgs.xclip}/bin/xclip -selection clipboard";
@@ -837,7 +895,7 @@ in
       net = "${pkgs.networkmanager}/bin/nmcli dev wifi && ${pkgs.networkmanager}/bin/nmcli dev wifi connect --ask"; # Find a network to connect to
       netwatch = "watch ${pkgs.networkmanager}/bin/nmcli dev wifi";
       cat = "${pkgs.bat}/bin/bat $@";
-      clean30d = "${pkgs.gtrash}/bin/gtrash prune --day 30 && ${pkgs.nh}/bin/nh clean all --optimise --keep-since 30d";
+      clean30d = "${pkgs.gtrash}/bin/gtrash prune --day 30 && ${pkgs-unstable.nh}/bin/nh clean all --optimise --keep-since 30d";
       "wiki" = "${pkgs.kiwix-tools}/bin/kiwix-serve ${homeDir}/backup/wikipedia-local/wikipedia_en_computer_maxi_2024-05.zim --port 2112";
 
       # ls-like things
@@ -858,7 +916,7 @@ in
 
       # Tagging search
       "æ" = "${cbqn-native}/bin/bqn -r -e \"$(${cbqn-native}/bin/bqn ${homeDir}/proj/tagarin/search.bqn)\"";
-      dyalog = "${pkgs-unstable.dyalog}/bin/dyalog AplCoreName=/tmp/aplcore* MaxAplCores=4 LOG_FILE_INUSE=0 APLAN_FOR_EDITOR=1 UCMDCACHEFILE=\"/tmp/UserCommand{UcmdMajor}{UcmdMinor}.{DyalogMajor}{DyalogMinor}{U|C}{bits}.cache\"";
+      dyalog = "${pkgs-unstable.dyalog}/bin/dyalog AplCoreName=\"/tmp/aplcore*\" MaxAplCores=4 LOG_FILE_INUSE=0 APLAN_FOR_EDITOR=1 UCMDCACHEFILE=\"${config.xdg.cacheHome}/dyalog/UserCommand{UcmdMajor}{UcmdMinor}.{DyalogMajor}{DyalogMinor}{U|C}{bits}.cache\"";
 
       temp = ". ${pkgs.writeShellScriptBin "tempDirNor" ''
         if [ ! "$*" == "" ]; then
@@ -877,36 +935,37 @@ in
     };
   };
 
-  programs.thunderbird = {
-    enable = true;
-    profiles = {
-      "Brian Ellingsgaard" = {
-        isDefault = true;
-        search = {
-          default = "ddg";
-          force = true;
-          order = ["ddg" "google"];
-          privateDefault = "ddg";
-        };
-        settings = {};
-        # Custom Thunderbird user chrome CSS
-        userChrome = ''
-        /* Hide tab bar in Thunderbird */
-          #tabs-toolbar {
-            visibility: collapse !important;
-          }
-        '';
-        userContent = ''
-          /* Hide scrollbar on Thunderbird pages */
-          *{scrollbar-width:none !important}
-        '';
-      };
-    };
-  };
+  #programs.thunderbird = {
+  #  enable = true;
+  #  profiles = {
+  #    "Brian Ellingsgaard" = {
+  #      isDefault = true;
+  #      search = {
+  #        default = "ddg";
+  #        force = true;
+  #        order = ["ddg" "google"];
+  #        privateDefault = "ddg";
+  #      };
+  #      settings = {};
+  #      # Custom Thunderbird user chrome CSS
+  #      userChrome = ''
+  #      /* Hide tab bar in Thunderbird */
+  #        #tabs-toolbar {
+  #          visibility: collapse !important;
+  #        }
+  #      '';
+  #      userContent = ''
+  #        /* Hide scrollbar on Thunderbird pages */
+  #        *{scrollbar-width:none !important}
+  #      '';
+  #    };
+  #  };
+  #};
 
   programs.git = {
     enable = true;
     settings = {
+      push.default = "upstream";
       pull.rebase = true;
       safe.directory = [
         "${winUser}/raylibAPL"
@@ -917,7 +976,9 @@ in
         name = "Brian-ED";
         email = "brianellingsgaard9@gmail.com";
       };
+      core.sshCommand = ''ssh -i "${config.xdg.stateHome}/ssh/id_ed25519"'';
     };
+    signing.format = "ssh";
   };
 
   #programs.halloy = {
@@ -950,9 +1011,43 @@ in
   #  };
   #};
   programs.npm.settings = {
-    prefix = "${homeDir}/.cache/npm";
+    prefix = "${config.xdg.cacheHome}/npm";
   };
 
+  programs.vscodium = {
+    enable = true;
+    package = vscodeCustom;
+  };
+
+  programs.anki = {
+    enable = true;
+    addons = [
+      #(pkgs.anki-utils.buildAnkiAddon (finalAttrs: {
+      #  pname = "onigiri";
+      #  version = "2.0.3-Bento";
+      #  src = pkgs.fetchFromGitHub {
+      #    owner = "thepeacemonk";
+      #    repo = "Onigiri";
+      #    rev = "0251d552e38776c22415890bc6ddd3c81e088745";
+      #    #sparseCheckout = [ "src/addon" ];
+      #    hash = "sha256-aSH1tJm+4cJ7/yItNk7cXhZvFRWx/yqCOImRFk6BjIA=";
+      #  };
+      #  sourceRoot = "${finalAttrs.src.name}/";
+      #}))
+    ];
+  };
+
+  programs.libreoffice = {
+    package = pkgs.libreoffice-qt;
+    enable = true;
+  };
+
+  # Prevents a hidden home file from being generated
   xresources.path = "${homeDir}/.config/Xresources";
+
+  # Proton-GE from nixpkgs, visible to Steam and to launchers that scan compatibilitytools.d
+  xdg.dataFile."Steam/compatibilitytools.d/${pkgs.proton-ge-bin.version}".source =
+    pkgs.proton-ge-bin.steamcompattool;
+
 })
 ]

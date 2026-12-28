@@ -1,8 +1,8 @@
 {
   "agdaMode.connection.downloadPolicy": "No, and don't ask again",
   "agdaMode.connection.paths": [
-    "/home/brian/.nix-profile/bin/mikan",
-    "/home/brian/.nix-profile/bin/agda"
+    "/home/brian/.local/state/nix/profile/bin/mikan",
+    "/home/brian/.local/state/nix/profile/bin/agda"
   ],
   "git.rebaseWhenSync": true,
   "lean4.alwaysAskBeforeInstallingLeanVersions": true,
@@ -196,7 +196,7 @@
   "ols.server.path": "/home/brian/.nix-profile/bin/ols",
   "tinymist.typstExtraArgs": [
     "--font-path=/home/brian/.nix-profile/share/fonts/truetype/BQN386.ttf",
-    "--font-path=/home/brian/.nix-profile/share/fonts/truetype/APL386.ttf"
+    "--font-path=/home/brian/.local/state/nix/profile/share/fonts/truetype/APL386.ttf"
   ],
   "code-runner.executorMapByFileExtension": {
     ".v": "cd $dir && rocq compile $fileName -o 'build/$fileNameWithoutExt.vo'",
@@ -210,5 +210,19 @@
     80, 100
   ],
   "explorer.confirmPasteNative": false,
-  "tinymist.formatterProseWrap": true
+  "tinymist.formatterProseWrap": true,
+  "terminal.integrated.profiles.linux": {
+    "bash": {
+      "path": "bash",
+      "icon": "terminal-bash"
+    },
+    "zsh": {
+      "path": "/home/brian/.local/state/nix/profile/bin/zsh"
+    },
+    "pwsh": {
+      "path": "pwsh",
+      "icon": "terminal-powershell"
+    }
+  },
+  "terminal.integrated.defaultProfile.linux": "zsh"
 }

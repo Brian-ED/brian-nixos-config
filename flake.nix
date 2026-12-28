@@ -3,21 +3,24 @@
 
   inputs = rec {
     nixpkgs-unstable .url = "github:NixOS/nixpkgs/nixos-unstable"     ;
-    nixpkgs-stable   .url = "github:NixOS/nixpkgs/nixos-26.05";
+    nixpkgs-stable   .url = "github:NixOS/nixpkgs/nixos-26.11";
 
     nixpkgs = nixpkgs-stable;
 
-    k                  .url = "github:runtimeverification/k"            ;
-    darwin             .url = "github:LnL7/nix-darwin"                  ;
-    nix-cachyos-kernel .url = "github:xddxdd/nix-cachyos-kernel/release";
+    k                  .url = "github:runtimeverification/k"             ;
+    darwin             .url = "github:LnL7/nix-darwin"                   ;
+    nix-cachyos-kernel .url = "github:xddxdd/nix-cachyos-kernel/release" ;
     mikan              .url = "git+https://codeberg.org/1lab/mikan?rev=2f7dce157928563a52632be23765ae28776c5afe";
-    #agda-unimath       .url = "github:UniMath/agda-unimath/"            ;
+    smi-usb-display    .url = "github:CyberKatze/smi-usb-display-nix"    ; # AI generated trash for my monitors to work on linux
+    #agda-unimath       .url = "github:UniMath/agda-unimath/"             ;
 
     brian-i3-config = { url = "github:Brian-ED/brian-i3-config"; flake = false; };
     singeli         = { url = "github:mlochbaum/Singeli"       ; flake = false; };
+    rocq-monae      = { url = "github:affeldt-aist/monae"      ; flake = false; };
 
     nixos-conf-editor = { url = "github:snowfallorg/nixos-conf-editor"           ; inputs.nixpkgs.follows = "nixpkgs"; };
-    home-manager      = { url = "github:nix-community/home-manager/release-26.05"; inputs.nixpkgs.follows = "nixpkgs"; };
+    home-manager      = { url = "github:nix-community/home-manager/release-26.11"; inputs.nixpkgs.follows = "nixpkgs"; };
+    stylix            = { url = "github:nix-community/stylix/release-26.11"      ; inputs.nixpkgs.follows = "nixpkgs"; };
     nixGL             = { url = "github:nix-community/nixGL"                     ; inputs.nixpkgs.follows = "nixpkgs"; };
     nix-watch         = { url = "github:Cloud-Scythe-Labs/nix-watch"             ; inputs.nixpkgs.follows = "nixpkgs"; };
     nvf               = { url = "github:notashelf/nvf"                           ; inputs.nixpkgs.follows = "nixpkgs"; };
@@ -29,10 +32,6 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    rocq-monae = {url = "github:affeldt-aist/monae"; flake = false;};
-
-    # AI generated trash for my monitors to work on linux
-    smi-usb-display.url = "github:CyberKatze/smi-usb-display-nix";
   };
 
   outputs = inputs: let
@@ -48,7 +47,7 @@
           "vscode-extension-mark-wiemer-vscode-autohotkey-plus-plus" # Most of this one is MIT, it's just one asset that's not explicitly
           "factorio-space-age" # Game
           "terraform" # P5 project: I accept the terms in bsl11 license that I cannot use this package for commercial purposes. I infact use it for uni working with Odini, which is a company dedicated to research and is funded by donations.
-          "todool" # Nice todo app https://mktwsk.com/todool/
+          #"todool" # Nice todo app https://mktwsk.com/todool/ (or atleast it would be if it respected my home directory)
         ];
       };
       overlays = [
@@ -100,7 +99,10 @@
   in {
     homeConfigurations.brian = inputs.home-manager.lib.homeManagerConfiguration {
       inherit pkgs;
-      modules = (import ./home.nix) ++ [ ./pkgs/restic-temp.nix ];
+      modules = (import ./home.nix) ++ [
+        inputs.stylix.homeModules.stylix
+        ./pkgs/restic-temp.nix
+      ];
       extraSpecialArgs = {inherit inputs system pkgs-stable pkgs-unstable winUser nixPath sojuConfigFile substituters; };
     };
 
@@ -138,7 +140,7 @@
       system = "x86_64-darwin"; # I can generalize this when/if i get a non-intel mac
       specialArgs = {inherit inputs nixPath;};
       modules = [
-        ./hardware/intel-mac.nix # Include the results of the hardware scan
+        ./hardware/intel-mac.nix
         ./configuration-darwin.nix
         ./unsafe-config.nix
       ];

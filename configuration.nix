@@ -16,6 +16,7 @@
     settings = {
       experimental-features = [ "nix-command" "flakes" "pipe-operators" ];
       warn-dirty = false;
+      use-xdg-base-directories = true;
       flake-registry = ""; # ensures flakes are truly self-contained, by disabling bad feature: https://nix.dev/manual/nix/2.34/command-ref/conf-file.html#conf-flake-registry
       inherit substituters trusted-public-keys;
     };
@@ -66,7 +67,7 @@
   services = {
     swapspace.enable = true; # Replaces swapDevices swapfile
 
-    journald.extraConfig = "SystemMaxUse=1G"; # I would set 2G but it's lying, since my log size turned from 5G to 2.2G. Am compensating.
+    journald.settings.Journal.SystemMaxUse = "1G"; # I would set 2G but it's lying, since my log size turned from 5G to 2.2G. Am compensating.
 
     pulseaudio.extraClientConf = "cookie-file = /tmp/pulse-cookie";
 
@@ -97,29 +98,23 @@
 
     # Powermanagment
     tlp.enable = true; # TLP power management daemon
-    upower.enable = true; # DBus service that provides power management support to applications.
-    fail2ban.enable = true; # Security for ssh, ratelimiting and such
+    #upower.enable = true; # DBus service that provides power management support to applications # Removed since I think it creates the .dbus folder in my home directory
     libinput.enable = true; # Enable touchpad support (enabled default in most desktopManager)
 
-    # Enable the OpenSSH daemon
-    openssh = {
-      enable = true;
-      ports = [ 22 ];
-      settings = {
-        PasswordAuthentication = false; # Should probably be true
-        PubkeyAuthentication = true;
-        AllowUsers = null; # Allows all users by default. Can be [ "user1" "user2" ]
-        UseDns = true;
-        X11Forwarding = false;
-        PermitRootLogin = "prohibit-password"; # "yes", "without-password", "prohibit-password", "forced-commands-only", "no"
-      };
-    };
-
-    # Firefox settings (Haven't looked into it yet)
-    # firefox-syncserver = {
-    #   secrets = "./file.json";
+    # Disabled SSH since it's creating the ~/.ssh folder that I do not want.
+    # fail2ban.enable = true; # Security for ssh, ratelimiting and such
+    # # Enable the OpenSSH daemon
+    # openssh = {
     #   enable = true;
-    #   singleNode.enable = true;
+    #   ports = [ 22 ];
+    #   settings = {
+    #     PasswordAuthentication = false; # Should probably be true
+    #     PubkeyAuthentication = true;
+    #     AllowUsers = null; # Allows all users by default. Can be [ "user1" "user2" ]
+    #     UseDns = true;
+    #     X11Forwarding = false;
+    #     PermitRootLogin = "prohibit-password"; # "yes", "without-password", "prohibit-password", "forced-commands-only", "no"
+    #   };
     # };
 
     displayManager.defaultSession = "none+i3";
@@ -129,7 +124,9 @@
       enable = true; # Enable the X11 windowing system
       displayManager = {
         sessionCommands = "${pkgs.xkbset}/bin/xkbset bouncekeys 50"; # 70 is too high, 40 is too low. Also TODO this doesn't consistently get applied, so need to activate it somewhere else.
+        # The first line here for system-dir is to remove .xauthority https://askubuntu.com/a/961459
         lightdm.extraConfig = ''
+          user-authority-in-system-dir=true
           smart-xsession-errors=true
         '';
       };
@@ -203,82 +200,35 @@
     # $ nix search wget
     systemPackages = with pkgs; [ # These are duplicates from home, TODO: Simplify the shared pkgs list
       xviewer           # Image viewer
-      copyq             # clipboard saving
-      xcolor            # color-pick shortcut for i3
       alacritty         # My chosen terminal. Loads quickly, and doesn't have a inbuilt-windowmanager to complicate it
-      xdotool           # Useful for automating tasks
       rofi              # Used by i3 for fancy UI
-      xev          # I use this for testing button presses on i3
-      xbacklight   # Modify device brightness, xrandr can only modify software brightness
       gnome-clocks      # Needed a timer
       baobab            # Drive space tree-like view
       haruna            # Video player
-      gh                # github commands
-      libllvm           # Playing around with llvm IR
-      pet               # Snippet manager, not exactly sure what that means
-      lxappearance      # GTK theme switcher, useful for i3
-      audacious         # For playing music
-      firefox
-      nemo
-      xclip
       unzip
-      xed-editor
       gnome-system-monitor
-      pavucontrol        # Audio interface
       brightnessctl      # For i3 brightness without sudo
-      llvmPackages.clangWithLibcAndBasicRtAndLibcxx llvmPackages.clang-manpages # Will remove later, temporary till I fix permission issues with using zig for building with make
-      arc-theme          # Dark theme related: Arc-Dark GTK theme
-      gnome-themes-extra # Dark theme related: Includes Adwaita-dark
       simplescreenrecorder # My favorite recording software
-      (import ./pkgs/cbqn.nix pkgs) bqn386 # BQN interpreter and font
       git
     ] ++ [ # The rest is extra packages not found in home
       inputs.home-manager.packages.${pkgs.stdenv.hostPlatform.system}.home-manager
     ];
     sessionVariables = { LIBVA_DRIVER_NAME = "iHD"; }; # Optionally, set the environment variable
     pathsToLink = [ "/libexec" ]; # For i3
-    etc = {
-      "xdg/gtk-2.0/gtkrc".text = "gtk-error-bell=0";
-      "xdg/gtk-3.0/settings.ini".text = ''
-        [Settings]
-        gtk-error-bell=false
-      '';
-      "xdg/gtk-4.0/settings.ini".text = ''
-        [Settings]
-        gtk-error-bell=false
-      '';
-    };
   };
 
   programs = {
-
-    ssh = {
-      knownHosts = {
-        gitlab = {
-          extraHostNames = [ "gitlab.com" "172.65.251.78" ];
-          publicKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAfuCHKVTjquxvt6CM6tdG4SLp1Btn/nOeHHE5UOzRdf";
-        };
-      };
-    };
-
     i3lock.enable = true;
     dconf.enable = true; # For i3
 
     # Some programs need SUID wrappers, can be configured further or are started in user sessions
     mtr.enable = true;
-    gnupg.agent = {
-      enable = true;
-      enableSSHSupport = true;
-    };
   };
 
   users.users.brian = { # Define a user account. Don't forget to set a password with ‘passwd’
     isNormalUser = true;
     initialPassword = "ChangeThisASAP123";
     description = "Brian Ellingsgaard";
-    openssh.authorizedKeys.keys = [
-      #"ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABAQD..." # Replace with your actual public key
-    ];
     extraGroups = [ "docker" "networkmanager" "wheel" "video" "www-data" ]; # Video added so that i3 can change brightness. # www-data is for Pelican # Docker for P5
   };
 
@@ -286,6 +236,7 @@
   nixpkgs.config.allowUnfreePredicate = pkg: builtins.elem (pkgs.lib.getName pkg) [
     "smi-usb-display"
     "displaylink"
+    "steam" "steam-unwrapped"
   ];
 
   nixpkgs.overlays = [
@@ -362,6 +313,45 @@
       MemoryZSwapMax = "50%";
     };
   };
+
+  programs.steam = {
+    enable = true;
+    protontricks.enable = true;
+    package = pkgs.steam.override {
+      extraEnv.HOME = "/home/brian/.config/steam-home";
+    };
+  };
+
+  services.flatpak.enable = false;
+
+#  services.factorio = let
+#    package = pkgs.factorio-space-age;
+#    stateDirName = "TODO";
+#  in {
+#    inherit package stateDirName;
+#    lan                     = false;
+#    enable                  = true;
+#    bind                    = "0.0.0.0";
+#    mods                    = [];
+#    port                    = 34197;
+#    admins                  = [];
+#    public                  = false;
+#    mods-dat                = null;
+#    extraArgs               = [];
+#    configFile = pkgs.writeText "factorio.conf" ''
+#      use-system-read-write-data-directories=true
+#      [path]
+#      read-data=${package}/share/factorio/data
+#      write-data=/var/lib/${stateDirName}
+#    '';
+#    openFirewall            = false;
+#    extraSettings           = {}; # Configure server-settings.json
+#    allowedPlayers          = []; # Empty is open, but is otherwise a whitelist
+#    loadLatestSave          = true;
+#    autosave-interval       = 10; # In minutes
+#    extraSettingsFile       = "/home/brian/.config/factorio/settings.json"; # TODO get xdg as argument
+#    requireUserVerification = false;
+#  };
 
   # This value determines the NixOS release from which the default
   # settings for stateful data, like file locations and database versions

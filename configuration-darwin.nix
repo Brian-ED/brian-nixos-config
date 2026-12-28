@@ -30,13 +30,6 @@
     openssh = {
       enable = true;
     };
-
-    # Firefox settings (Haven't looked into it yet)
-    # firefox-syncserver = {
-    #   secrets = "./file.json";
-    #   enable = true;
-    #   singleNode.enable = true;
-    # };
   };
 
       # Mak
