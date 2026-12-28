@@ -561,8 +561,9 @@ in
       music = "${dataByBadApps}/Music";
       publicShare = "${dataByBadApps}/Public";
       templates = "${dataByBadApps}/Templates";
-      pictures = "${homeDir}/Pictures";
+      pictures = "${homeDir}/pics";
       projects = "${homeDir}/proj";
+      download = "${homeDir}/downloads";
     };
     enable = true;
     mime.enable = true;
