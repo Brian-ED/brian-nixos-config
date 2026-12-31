@@ -329,18 +329,18 @@ in
   };
 
   home.language = { #  Language configuration. All options are null or string
-    address     = "en_US.UTF-8"; # The language to use for addresses
-    base        = "en_US.UTF-8"; # The language to use unless overridden by a more specific option
-    collate     = "en_US.UTF-8"; # The language to use for collation (alphabetical ordering)
-    ctype       = "en_US.UTF-8"; # Character classification category
-    measurement = "en_US.UTF-8"; # The language to use for measurement values
-    messages    = "en_US.UTF-8"; # The language to use for messages, application UI languages, etc
-    monetary    = "en_US.UTF-8"; # The language to use for formatting currencies and money amounts
-    name        = "en_US.UTF-8"; # The language to use for personal names
-    numeric     = "en_US.UTF-8"; # The language to use for numerical values
-    paper       = "en_US.UTF-8"; # The language to use for paper sizes
-    telephone   = "en_US.UTF-8"; # The language to use for telephone numbers
-    time        = "en_US.UTF-8"; # The language to use for formatting times
+    address     = "fo_FO.UTF-8"; # The language to use for addresses
+    base        = "fo_FO.UTF-8"; # The language to use unless overridden by a more specific option
+    collate     = "fo_FO.UTF-8"; # The language to use for collation (alphabetical ordering)
+    ctype       = "fo_FO.UTF-8"; # Character classification category
+    measurement = "fo_FO.UTF-8"; # The language to use for measurement values
+    messages    = "fo_FO.UTF-8"; # The language to use for messages, application UI languages, etc
+    monetary    = "fo_FO.UTF-8"; # The language to use for formatting currencies and money amounts
+    name        = "fo_FO.UTF-8"; # The language to use for personal names
+    numeric     = "fo_FO.UTF-8"; # The language to use for numerical values
+    paper       = "fo_FO.UTF-8"; # The language to use for paper sizes
+    telephone   = "fo_FO.UTF-8"; # The language to use for telephone numbers
+    time        = "fo_FO.UTF-8"; # The language to use for formatting times
   };
 
   home.username = username;
@@ -499,6 +499,7 @@ in
     gnome-themes-extra # Dark theme related: Includes Adwaita-dark
     simplescreenrecorder # My favorite recording software
     bqn386 apl386 # BQN and APL font
+    cbqn-native
     #go gopls
 
     # P5
