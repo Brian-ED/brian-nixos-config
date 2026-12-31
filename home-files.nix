@@ -6,6 +6,7 @@
   "${config.xdg.configHome}/simplescreenrecorder/fillerFile.txt".text = "";
 
   "${config.xdg.cacheHome}/dyalog/.keep".text = "";
+  "${config.xdg.cacheHome}/agda/.keep".text = "";
   ".profile".enable = false; # The bash nix config makes this file, and I do not want it
 
   # I create these files to generate the folders to them

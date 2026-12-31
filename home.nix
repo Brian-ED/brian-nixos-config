@@ -351,7 +351,14 @@ in
   home.packages = [
     home-manager      # Have home manager manage itself
     python3-history-wrap
+    (pkgs.writeShellScriptBin "mikan" ''
+      ${mikan}/bin/mikan --compile-dir="${config.xdg.cacheHome}/agda" $@
+    '')
   ] ++ (with pkgs; [
+    (writeShellScriptBin "agda" ''
+      ${agda.withPackages (p: [ p.standard-library p.cubical ])
+        }/bin/agda --compile-dir="${config.xdg.cacheHome}/agda" $@
+    '')
     (writeShellScriptBin "mount-hard-drive" ''
       sudo cryptsetup luksOpen /dev/disk/by-uuid/41782a7f-3269-433b-8beb-c74fba89ef2d a
       sudo mount /dev/mapper/a /mnt/hard-drive
@@ -401,7 +408,6 @@ in
     #(import ./pkgs/todool.nix {inherit (pkgs) lib appimageTools fetchurl;}) # xdg issues
     zulip
     boomer
-    mikan
     rocq-monae-prepared
     (pkgs.rocq-core.withPackages (
       ps: with ps; [
@@ -488,7 +494,6 @@ in
     unzip
     xed-editor
     outfieldr # tldr command for better man pages
-    (agda.withPackages (p: [ p.standard-library p.cubical ]))
     gnome-system-monitor
     paperview
     startup
