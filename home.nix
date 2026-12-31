@@ -170,7 +170,7 @@ let
   };
 
   vscodeCustom = pkgs.vscode-with-extensions.override {
-    vscode = pkgs-unstable.vscodium;
+    vscode = pkgs.vscodium;
     vscodeExtensions = with pkgs.vscode-extensions; [
       ms-dotnettools.vscode-dotnet-runtime
       ms-python.python # Python extension
@@ -188,7 +188,7 @@ let
       rust-lang.rust-analyzer
       leanprover.lean4  tamasfe.even-better-toml # even-better-toml is a dependency for lean4 extension
       hediet.vscode-drawio
-      pkgs-unstable.vscode-extensions.myriad-dreamin.tinymist # Typst
+      pkgs.vscode-extensions.myriad-dreamin.tinymist # Typst
       rocq-prover.vsrocq
       tekumara.typos-vscode
 
@@ -223,7 +223,7 @@ let
       )
     );
   };
-  rocq-monae-prepared = pkgs-unstable.applyPatches {
+  rocq-monae-prepared = pkgs.applyPatches {
     name = "monae";
     src = inputs.rocq-monae;
     postPatch = ''
@@ -411,7 +411,7 @@ in
         bignums
         hierarchy-builder
         rocq-elpi
-        (pkgs-unstable.callPackage ({
+        (pkgs.callPackage ({
           mkRocqDerivation,
           mathcomp, mathcomp-analysis, mathcomp-infotheo,
           hierarchy-builder,
@@ -746,7 +746,7 @@ in
 
   programs.nh = {
     enable = true;
-    package = pkgs-unstable.nh;
+    package = pkgs.nh;
     homeFlake = "${confPath}#brian";
     osFlake = "${confPath}#brians-laptop";
     darwinFlake = "${confPath}#macOSIntel";
@@ -878,8 +878,8 @@ in
       fix-nix-hash = "${pkgs.nix}/bin/nix hash convert --hash-algo sha256 --to nix32 $1"; # give in format sha256-...=
 
       # Nix build OS things
-      NRO = ''${pkgs-unstable.nh}/bin/nh os   switch "${confPath}#brians-laptop"'';
-      HR  = ''${pkgs-unstable.nh}/bin/nh home switch "${confPath}#brian" && ${cleanAfterHomeRebuild}'';
+      NRO = ''${pkgs.nh}/bin/nh os   switch "${confPath}#brians-laptop"'';
+      HR  = ''${pkgs.nh}/bin/nh home switch "${confPath}#brian" && ${cleanAfterHomeRebuild}'';
       NROQ = ''sudo ${pkgs.nixos-rebuild-ng}/bin/nixos-rebuild switch --flake "${confPath}#brians-laptop"'';
       HRQ = ''${home-manager}/bin/home-manager switch --flake "${confPath}#brian" && ${cleanAfterHomeRebuild}'';
       NR = "${HR} && ${NRO}"; # Runs home manager first since NRO will ask for sudo when it ends, and I don't want to wait again after providing sudo
@@ -897,7 +897,7 @@ in
       net = "${pkgs.networkmanager}/bin/nmcli dev wifi && ${pkgs.networkmanager}/bin/nmcli dev wifi connect --ask"; # Find a network to connect to
       netwatch = "watch ${pkgs.networkmanager}/bin/nmcli dev wifi";
       cat = "${pkgs.bat}/bin/bat $@";
-      clean30d = "${pkgs.gtrash}/bin/gtrash prune --day 30 && ${pkgs-unstable.nh}/bin/nh clean all --optimise --keep-since 30d";
+      clean30d = "${pkgs.gtrash}/bin/gtrash prune --day 30 && ${pkgs.nh}/bin/nh clean all --optimise --keep-since 30d";
       "wiki" = "${pkgs.kiwix-tools}/bin/kiwix-serve ${homeDir}/backup/wikipedia-local/wikipedia_en_computer_maxi_2024-05.zim --port 2112";
 
       # ls-like things
@@ -918,7 +918,7 @@ in
 
       # Tagging search
       "æ" = "${cbqn-native}/bin/bqn -r -e \"$(${cbqn-native}/bin/bqn ${homeDir}/proj/tagarin/search.bqn)\"";
-      dyalog = "${pkgs-unstable.dyalog}/bin/dyalog AplCoreName=\"/tmp/aplcore*\" MaxAplCores=4 LOG_FILE_INUSE=0 APLAN_FOR_EDITOR=1 UCMDCACHEFILE=\"${config.xdg.cacheHome}/dyalog/UserCommand{UcmdMajor}{UcmdMinor}.{DyalogMajor}{DyalogMinor}{U|C}{bits}.cache\"";
+      dyalog = "${pkgs.dyalog}/bin/dyalog AplCoreName=\"/tmp/aplcore*\" MaxAplCores=4 LOG_FILE_INUSE=0 APLAN_FOR_EDITOR=1 UCMDCACHEFILE=\"${config.xdg.cacheHome}/dyalog/UserCommand{UcmdMajor}{UcmdMinor}.{DyalogMajor}{DyalogMinor}{U|C}{bits}.cache\"";
 
       temp = ". ${pkgs.writeShellScriptBin "tempDirNor" ''
         if [ ! "$*" == "" ]; then
